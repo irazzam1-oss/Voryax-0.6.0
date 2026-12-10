@@ -1,0 +1,43 @@
+name: Build Voryax APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Run build script
+        run: |
+          if [ -f "./build.sh" ]; then
+            chmod +x ./build.sh
+            ./build.sh
+          elif [ -f "./android/build.sh" ]; then
+            chmod +x ./android/build.sh
+            (cd android && ./build.sh)
+          else
+            echo "File build.sh tidak ditemukan di root maupun di folder android/."
+            exit 1
+          fi
+
+      - name: Upload APK artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: voryax-apk
+          path: "**/*.apk"
+          if-no-files-found: ignore
