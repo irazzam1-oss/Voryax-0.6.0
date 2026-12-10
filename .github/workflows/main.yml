@@ -18,8 +18,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses || true
 
       - name: Run build script
         run: |
@@ -30,7 +31,7 @@ jobs:
             chmod +x ./android/build.sh
             (cd android && ./build.sh)
           else
-            echo "File build.sh tidak ditemukan di root maupun di folder android/."
+            echo "File build.sh tidak ditemukan."
             exit 1
           fi
 
